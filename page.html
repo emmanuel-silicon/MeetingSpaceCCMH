@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESPACE VISION COMMUNAUTAIRE</title>
+<script src="https://meet.jit.si/external_api.js"></script>
+<style>
+  :root{
+    --galaxy:#081F5C;
+    --planetary:#334EAC;
+    --universe:#7096D1;
+    --venus:#BAD6EB;
+    --sky:#D0E3FF;
+    --meteor:#F7F2EB;
+    --milkyway:#FFF9F0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Georgia','Iowan Old Style',serif;
+    color:var(--milkyway);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:var(--galaxy);
+  }
+
+  /* Champ d'étoiles + constellations : signature de la page */
+  #stars{ position:fixed; inset:0; z-index:0; }
+
+  #landing{
+    position:relative; z-index:2;
+    width:100%; max-width:440px;
+    padding:44px 36px;
+    text-align:center;
+  }
+
+  .wordmark{
+    font-size:2.6rem; font-weight:400; letter-spacing:0.18em;
+    margin:0 0 4px; color:var(--milkyway);
+  }
+  .wordmark span{ color:var(--venus); }
+  .eyebrow{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.7rem; letter-spacing:0.28em; text-transform:uppercase;
+    color:var(--universe); margin-bottom:18px;
+  }
+  p.sub{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    color:var(--sky); font-size:0.95rem; line-height:1.55;
+    margin:0 0 34px; opacity:0.85;
+  }
+
+  input{
+    width:100%; padding:14px 16px; margin-bottom:14px;
+    border-radius:10px; border:1px solid rgba(208,227,255,0.25);
+    background:rgba(208,227,255,0.08); color:var(--milkyway);
+    font-family:'Helvetica Neue',Arial,sans-serif; font-size:1rem;
+    outline:none; transition:border-color .2s;
+  }
+  input::placeholder{color:var(--universe);}
+  input:focus{border-color:var(--venus);}
+
+  button{
+    width:100%; padding:15px; border:none; border-radius:10px;
+    background:var(--venus); color:var(--galaxy);
+    font-family:'Helvetica Neue',Arial,sans-serif; font-weight:700; font-size:1rem;
+    letter-spacing:0.02em; cursor:pointer; transition:transform .15s, background .2s;
+  }
+  button:hover{ background:var(--milkyway); transform:translateY(-1px); }
+  button:active{ transform:translateY(0); }
+
+  .link-row{
+    margin-top:22px; display:flex; gap:8px;
+    font-family:'Helvetica Neue',Arial,sans-serif;
+  }
+  .link-row input{ margin:0; font-size:0.78rem; }
+  .link-row button{ width:auto; padding:12px 18px; font-size:0.8rem; flex-shrink:0; }
+
+  .hint{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.75rem; color:var(--universe); margin-top:20px; line-height:1.5;
+  }
+
+  #meet{ position:fixed; inset:0; z-index:3; display:none; background:var(--galaxy); }
+  #meet iframe{ width:100%; height:100%; border:0; }
+
+  /* Croix en filigrane */
+  .cross{
+    position:fixed;
+    top:18%; left:50%;
+    transform:translate(-50%,-50%);
+    width:34vh; height:34vh;
+    max-width:220px; max-height:220px;
+    opacity:0.35;
+    z-index:1;
+    pointer-events:none;
+  }
+  .cross::before,
+  .cross::after{
+    content:'';
+    position:absolute;
+    background:var(--milkyway);
+    border-radius:3px;
+  }
+  .cross::before{
+    left:50%; top:0;
+    width:14%; height:100%;
+    transform:translateX(-50%);
+  }
+  .cross::after{
+    top:26%; left:20%;
+    width:60%; height:14%;
+  }
+
+  footer{
+    position:fixed; left:0; right:0; bottom:0;
+    z-index:2;
+    padding:14px 20px 18px;
+    text-align:center;
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.7rem;
+    color:var(--universe);
+    background:linear-gradient(180deg, transparent 0%, rgba(8,31,92,0.85) 55%);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="landing">
+  <div class="eyebrow">Salle privée</div>
+  <h1 class="wordmark">C.C.<span>M.H.</span></h1>
+  <p class="sub">Chacun sa distance, une seule constellation.<br>Notre réunion peut commencer ici.</p>
+
+  <input id="nameInput" type="text" placeholder="Ton prénom">
+  <button id="joinBtn">REJOINS la salle</button>
+
+  <div class="link-row">
+    <input id="linkBox" type="text" readonly>
+    <button id="copyBtn">COPIER le lien d'intégration</button>
+  </div>
+  <p class="hint">Ce site a été configurer de façon à renvoyer directement sur une salle de conférence dédié à la réunion des jeunes de MONT-HOREB, hébergé sur un serveur jitsi.<br>Fonctionne sur téléphone, tablette ou ordinateur, sans installation au préalable.</p>
+</div>
+
+<div class="cross"></div>
+
+<footer>développé par Emmanuel BILOMBO-SILAHO</footer>
+
+<div id="meet"></div>
+
+<script>
+  /* ---------- Champ d'étoiles animé avec constellations ---------- */
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const STAR_COUNT = 90;
+  const stars = Array.from({length: STAR_COUNT}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.3 + 0.4,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.4 + Math.random() * 0.6
+  }));
+
+  // Quelques groupes fixes reliés en fines lignes (constellations)
+  const groupCount = 4;
+  const groups = [];
+  for(let g=0; g<groupCount; g++){
+    const size = 3 + Math.floor(Math.random()*3);
+    const idx = [];
+    for(let i=0;i<size;i++) idx.push(Math.floor(Math.random()*STAR_COUNT));
+    groups.push(idx);
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+
+    // fond dégradé galaxie
+    const grad = ctx.createRadialGradient(W*0.5,H*0.35,0, W*0.5,H*0.35, Math.max(W,H)*0.9);
+    grad.addColorStop(0, '#334EAC');
+    grad.addColorStop(1, '#081F5C');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,W,H);
+
+    // lignes de constellation
+    ctx.strokeStyle = 'rgba(186,214,235,0.25)';
+    ctx.lineWidth = 1;
+    groups.forEach(idx=>{
+      ctx.beginPath();
+      idx.forEach((si,i)=>{
+        const s = stars[si];
+        const x = s.x*W, y = s.y*H;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    });
+
+    // étoiles scintillantes
+    stars.forEach(s=>{
+      const x = s.x*W, y = s.y*H;
+      const twinkle = 0.5 + 0.5*Math.sin(t*0.001*s.speed + s.phase);
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(247,242,235,${0.3 + 0.6*twinkle})`;
+      ctx.arc(x, y, s.r + twinkle*0.6, 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* ---------- Logique de la salle Jitsi ---------- */
+  const ROOM_NAME = "Salle de réunion pour les jeunes de la C.C.M.H";
+
+  const shareLink = window.location.href.split('?')[0] + '?room=' + ROOM_NAME;
+  document.getElementById('linkBox').value = shareLink;
+
+  document.getElementById('copyBtn').onclick = () => {
+    navigator.clipboard.writeText(shareLink).then(() => {
+      const btn = document.getElementById('copyBtn');
+      const old = btn.textContent;
+      btn.textContent = "Copié !";
+      setTimeout(() => btn.textContent = old, 1500);
+    });
+  };
+
+  document.getElementById('joinBtn').onclick = () => {
+    const displayName = document.getElementById('nameInput').value.trim() || "Invité";
+    document.getElementById('landing').style.display = 'none';
+    document.querySelector('.cross').style.display = 'none';
+    document.querySelector('footer').style.display = 'none';
+    const meetEl = document.getElementById('meet');
+    meetEl.style.display = 'block';
+
+    const api = new JitsiMeetExternalAPI("meet.jit.si", {
+      roomName: ROOM_NAME,
+      parentNode: meetEl,
+      width: "100%",
+      height: "100%",
+      userInfo: { displayName },
+      configOverwrite: {
+        prejoinPageEnabled: true,
+        disableDeepLinking: true,
+        startWithAudioMuted: false,
+        startWithVideoMuted: false
+      },
+      interfaceConfigOverwrite: {
+        SHOW_JITSI_WATERMARK: false,
+        SHOW_WATERMARK_FOR_GUESTS: false,
+        DEFAULT_BACKGROUND: "#081F5C",
+        TOOLBAR_BUTTONS: [
+          'microphone', 'camera', 'desktop', 'fullscreen',
+          'fodeviceselection', 'hangup', 'chat', 'raisehand',
+          'tileview', 'select-background', 'settings'
+        ]
+      }
+    });
+
+    api.addEventListener('readyToClose', () => {
+      window.location.reload();
+    });
+  };
+</script>
+
+</body>
+</html>
