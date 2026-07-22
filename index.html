@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESPACE VISIO-CONFÉRENCE COMMUNAUTAIRE CCMH</title>
-<script src="https://meet.jit.si/external_api.js"></script>
+<title>ESPACE VISION COMMUNAUTAIRE</title>
 <style>
   :root{
     --galaxy:#081F5C;
@@ -144,7 +143,7 @@
     <input id="linkBox" type="text" readonly>
     <button id="copyBtn">COPIER le lien d'intégration</button>
   </div>
-  <p class="hint">Ce site a été configurer de façon à renvoyer directement sur une salle de conférence dédié à la réunion des jeunes de MONT-HOREB, hébergé sur un serveur jitsi.<br>Fonctionne sur téléphone, tablette ou ordinateur, sans installation au préalable.</p>
+  <p class="hint">Ce site renvoie directement sur une salle de conférence dédiée à la réunion des jeunes de MONT-HOREB, hébergée sur kMeet (Infomaniak) — gratuit, illimité, sans compte requis.<br>Fonctionne sur téléphone, tablette ou ordinateur, sans installation au préalable.</p>
 </div>
 
 <div class="cross"></div>
@@ -221,8 +220,8 @@
   }
   requestAnimationFrame(draw);
 
-  /* ---------- Logique de la salle Jitsi ---------- */
-  const ROOM_NAME = "Salle de réunion pour les jeunes de la C.C.M.H";
+  /* ---------- Logique de la salle kMeet (Infomaniak) ---------- */
+  const ROOM_NAME = "reunion-jeunes-ccmh";
 
   const shareLink = window.location.href.split('?')[0] + '?room=' + ROOM_NAME;
   document.getElementById('linkBox').value = shareLink;
@@ -237,40 +236,12 @@
   };
 
   document.getElementById('joinBtn').onclick = () => {
-    const displayName = document.getElementById('nameInput').value.trim() || "Invité";
-    document.getElementById('landing').style.display = 'none';
-    document.querySelector('.cross').style.display = 'none';
-    document.querySelector('footer').style.display = 'none';
-    const meetEl = document.getElementById('meet');
-    meetEl.style.display = 'block';
-
-    const api = new JitsiMeetExternalAPI("meet.jit.si", {
-      roomName: ROOM_NAME,
-      parentNode: meetEl,
-      width: "100%",
-      height: "100%",
-      userInfo: { displayName },
-      configOverwrite: {
-        prejoinPageEnabled: true,
-        disableDeepLinking: true,
-        startWithAudioMuted: false,
-        startWithVideoMuted: false
-      },
-      interfaceConfigOverwrite: {
-        SHOW_JITSI_WATERMARK: false,
-        SHOW_WATERMARK_FOR_GUESTS: false,
-        DEFAULT_BACKGROUND: "#081F5C",
-        TOOLBAR_BUTTONS: [
-          'microphone', 'camera', 'desktop', 'fullscreen',
-          'fodeviceselection', 'hangup', 'chat', 'raisehand',
-          'tileview', 'select-background', 'settings'
-        ]
-      }
-    });
-
-    api.addEventListener('readyToClose', () => {
-      window.location.reload();
-    });
+    // Redirection directe vers kmeet.infomaniak.com (pas d'iframe) : ce service
+    // n'a pas d'API d'intégration officielle documentée, donc un iframe pourrait
+    // être bloqué silencieusement par certains navigateurs. La redirection
+    // garantit que ça fonctionne à 100%, sans limite de durée ni de participants.
+    const url = `https://kmeet.infomaniak.com/${encodeURIComponent(ROOM_NAME)}`;
+    window.location.href = url;
   };
 </script>
 
