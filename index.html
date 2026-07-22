@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESPACE VISION COMMUNAUTAIRE</title>
+<title>SYSTÈME DE MEETING C.C.M.H</title>
+<link rel="preconnect" href="https://kmeet.infomaniak.com">
+<link rel="dns-prefetch" href="https://kmeet.infomaniak.com">
 <style>
   :root{
     --galaxy:#081F5C;
@@ -136,7 +138,6 @@
   <h1 class="wordmark">C.C.<span>M.H.</span></h1>
   <p class="sub">Chacun sa distance, une seule constellation.<br>Notre réunion peut commencer ici.</p>
 
-  <input id="nameInput" type="text" placeholder="Ton prénom">
   <button id="joinBtn">REJOINS la salle</button>
 
   <div class="link-row">
@@ -240,6 +241,9 @@
     // n'a pas d'API d'intégration officielle documentée, donc un iframe pourrait
     // être bloqué silencieusement par certains navigateurs. La redirection
     // garantit que ça fonctionne à 100%, sans limite de durée ni de participants.
+    const btn = document.getElementById('joinBtn');
+    btn.disabled = true;
+    btn.textContent = "Connexion...";
     const url = `https://kmeet.infomaniak.com/${encodeURIComponent(ROOM_NAME)}`;
     window.location.href = url;
   };
